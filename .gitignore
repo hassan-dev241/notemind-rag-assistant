@@ -1,0 +1,34 @@
+# Virtual environments
+/RAG/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local vector store (if Chroma is saved to disk later)
+chroma_db/
+*.sqlite3
+
+# Claude Code (auto-generated, contains local paths)
+.claude/
+CLAUDE.md
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
