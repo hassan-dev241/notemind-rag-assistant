@@ -1,0 +1,13 @@
+Network Security - Short Course Notes
+ 
+Chapter 1: Network Basics
+A network is a group of devices that exchange data. A switch connects devices inside the same local network and uses MAC addresses to deliver data. A router connects different networks and uses IP addresses to choose the path. In these notes we compare a network to a hotel: the IP address is the hotel's street address, and each port is a room number where one service lives.
+ 
+Chapter 2: Ports and Protocols
+Every service listens on a port. SSH uses port 22 and gives secure remote access. DNS uses port 53 and translates names into IP addresses. HTTP uses port 80 and sends data without encryption. HTTPS uses port 443 and encrypts the data. Telnet uses port 23 and is unsafe because it sends passwords as plain text, so SSH should be used instead.
+ 
+Chapter 3: Common Attacks
+There are three attacks to remember in this chapter. In a man-in-the-middle attack, the attacker secretly sits between two parties and can read or change their messages. In a denial of service attack, the attacker floods a system with traffic until real users cannot reach it. In a phishing attack, the attacker sends a fake message that tricks a person into giving away a password.
+ 
+Chapter 4: Protecting a Network
+A firewall allows or blocks traffic according to rules. An intrusion detection system (IDS) watches traffic and raises an alert, while an intrusion prevention system (IPS) can also block the traffic. Good habits are installing updates quickly, closing unused ports, using multi-factor authentication and giving each user only the permissions they need. This last idea is called the principle of least privilege.
