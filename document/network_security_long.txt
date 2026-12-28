@@ -1,0 +1,111 @@
+Network Security - Full Course Notes
+
+Chapter 1: Network Basics
+A network is a group of devices that exchange data. In these notes we compare a network to a hotel: the IP address is the hotel's street address, and each port is a room number where one service lives. A local area network (LAN) covers a small place such as a home, a school or an office. A wide area network (WAN) covers a large distance and joins many local networks together. The internet is the largest wide area network.
+
+A switch connects devices inside the same local network and uses MAC addresses to deliver data. A MAC address is 48 bits long and is assigned to the network card by its manufacturer. The switch keeps a table that remembers which MAC address is reachable through which physical socket, so it sends each frame only to the device that needs it. An old hub has no such table and repeats every frame to everyone.
+
+A router connects different networks and uses IP addresses to choose the path. An IPv4 address has 32 bits and is written as four numbers separated by dots, such as 192.168.1.10. An IPv6 address has 128 bits and was created because IPv4 addresses were running out. Network address translation (NAT) lets many devices with private addresses share a single public address.
+
+The OSI model describes communication in seven layers: physical, data link, network, transport, session, presentation and application. Switches work mainly at layer 2, the data link layer, while routers work at layer 3, the network layer. The model helps when searching for a fault, because each layer can be checked separately, starting from the cable and moving up to the application.
+
+Three IPv4 ranges are reserved for private networks: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. Routers on the internet do not forward them. The address 127.0.0.1 is called localhost and always means the computer itself. A subnet mask shows which part of an address names the network: 255.255.255.0, also written /24, leaves 8 bits for devices, which gives 256 addresses, of which 254 can be used by devices.
+
+The Address Resolution Protocol (ARP) finds the MAC address that belongs to a known IPv4 address on the local network. ARP does not check who is answering, so an attacker can send false replies, which is called ARP spoofing. The ping command uses ICMP to test whether a device can be reached, and traceroute (tracert on Windows) lists the routers on the way to it. A standard Ethernet frame carries at most 1500 bytes of data, a limit called the MTU.
+
+Chapter 2: Ports and Protocols
+Every service listens on a port. Port numbers go from 0 to 65535, and the numbers from 0 to 1023 are called well-known ports. A server can run many services at the same time because each one listens on a different number. An open port is one where a program is ready to accept connections, so every open port should have a reason to exist.
+
+SSH uses port 22 and gives secure remote access. Telnet uses port 23 and is unsafe because it sends passwords as plain text, so SSH should be used instead. Both tools let an administrator type commands on a distant machine, but only SSH encrypts the session. SSH can also log in with a key pair in place of a password, where the private key never leaves the user's computer.
+
+HTTP uses port 80 and sends data without encryption. HTTPS uses port 443 and encrypts the data with TLS. Before the encrypted exchange begins, the website presents a certificate signed by a certificate authority, and the browser checks it to confirm that it is talking to the real site. If the certificate has expired or the name does not match, the browser shows a warning.
+
+DNS uses port 53 and translates names into IP addresses. When a computer needs a name, it first looks in its own cache and then asks a resolver. DHCP uses ports 67 and 68 and automatically gives each new device an IP address, a subnet mask, a default gateway and the address of a DNS server. Without DHCP, these settings must be typed by hand on every device.
+
+TCP and UDP are the two main transport protocols. TCP opens a connection with a three-way handshake (SYN, SYN-ACK, ACK), numbers the data and resends anything that is lost. UDP sends data without a handshake and without checking that it arrived, which makes it faster but less reliable. Web pages and email use TCP, while live video and online games often use UDP.
+
+Port numbers fall into three ranges: well-known ports up to 1023, registered ports from 1024 to 49151, and dynamic ports from 49152 to 65535, which are meant for temporary client connections. Other services worth remembering are FTP control on port 21, Remote Desktop (RDP) on port 3389 and MySQL on port 3306. FTP sends its login unencrypted, so SFTP, which runs inside SSH, is the safer choice for moving files.
+
+TLS 1.3 was published in 2018 and needs only one round trip to set up a new connection, while TLS 1.2 needs two. TLS 1.0 and 1.1 are deprecated and should be turned off. Common DNS records are A for an IPv4 address, AAAA for an IPv6 address, MX for a mail server and CNAME for an alias. A DHCP exchange has four steps, remembered as DORA: discover, offer, request and acknowledge.
+
+Chapter 3: Common Attacks
+There are five attacks to remember in this chapter: man-in-the-middle, denial of service, phishing, SQL injection and ransomware. In a man-in-the-middle attack, the attacker secretly sits between two parties and can read or change their messages. A common example is a fake Wi-Fi access point in a cafe with a name that looks like the real one. Victims connect to it, and all their traffic passes through the attacker's laptop.
+
+In a denial of service attack, the attacker floods a system with traffic until real users cannot reach it. When the traffic comes from many machines at once, it is called a distributed denial of service (DDoS) attack. The machines are usually infected computers and cameras controlled remotely as a group called a botnet. The goal is to stop the service, not to steal data.
+
+In a phishing attack, the attacker sends a fake message that tricks a person into giving away a password. Warning signs are an urgent tone, spelling mistakes, and a link whose real address differs from the text shown. Spear phishing is aimed at one chosen person and uses personal details to look convincing. Phishing attacks people and not machines, so a technical defence alone is not enough.
+
+In an SQL injection attack, the attacker types database commands into an input field such as a login form. If the application pastes that input directly into its query, the database runs the attacker's commands and may reveal or delete records. The main defence is to use parameterized queries, which keep the user's input separate from the command.
+
+Ransomware is malicious software that encrypts the victim's files and demands payment for the key. It often arrives through an infected attachment or an unpatched service. Paying does not guarantee that the files come back. The best protection is a recent backup that is kept offline, because ransomware also tries to encrypt any backup it can reach.
+
+Real cases help to remember these attacks. The Mirai botnet of 2016 took over cameras and home routers by trying default passwords, and its attack on the DNS company Dyn made many large websites unreachable. The WannaCry ransomware of May 2017 spread by itself through a flaw in the Windows file sharing service SMBv1. Microsoft had released the patch, MS17-010, about two months earlier, so updated computers were protected from that flaw.
+
+Some attacks have named variants. A SYN flood is a denial of service attack that starts many TCP handshakes and never finishes them, and SYN cookies are a defence against it. Phishing by text message is called smishing, and phishing by phone call is called vishing. A classic SQL injection input is ' OR '1'='1, which makes the condition of a badly written login query always true. Double extortion means that a ransomware group also steals the files and threatens to publish them.
+
+Chapter 4: Protecting a Network
+A firewall allows or blocks traffic according to rules. A packet filtering firewall looks at each packet alone, while a stateful firewall remembers open connections and allows only the replies that belong to them. The safest starting rule is default deny: block everything, then allow only what is needed. Rules are read from top to bottom, and the first match wins.
+
+An intrusion detection system (IDS) watches traffic and raises an alert, while an intrusion prevention system (IPS) can also block the traffic. Signature-based detection compares traffic with a list of known attacks, so it misses new ones. Anomaly-based detection learns what normal traffic looks like and reports anything unusual, so it can notice new attacks but gives more false alarms.
+
+A demilitarized zone (DMZ) is a separate network segment for servers that must be reachable from the internet, such as a web server or a mail server. If one of these servers is broken into, the attacker still has to pass another firewall to reach the internal network. Dividing a network into smaller parts is called segmentation, and VLANs are a common way to do it on a switch.
+
+Good habits are installing updates quickly, closing unused ports, using multi-factor authentication and giving each user only the permissions they need. This last idea is called the principle of least privilege. Multi-factor authentication combines something you know, something you have and something you are, for example a password together with a code from a phone.
+
+On many firewalls, default deny appears as a hidden last rule, called implicit deny, which blocks any traffic that no earlier rule matched. A firewall rule usually names a source, a destination, a protocol, a port and an action. For example, a rule may allow HTTPS from any address to the web server, and another may allow SSH only from the administrators' subnet. A web application firewall (WAF) works at layer 7 and inspects HTTP requests, so it can block some SQL injection attempts that a packet filter would not notice.
+
+Snort and Suricata are open source tools that can work as an IDS or an IPS. A network-based system (NIDS) watches the traffic of a whole segment, while a host-based system (HIDS) watches the files and logs of one machine. VLAN tags are defined by the IEEE 802.1Q standard, and their 12-bit number allows 4094 usable VLANs. Codes from an authenticator app usually change every 30 seconds, and hardware security keys resist phishing better than codes sent by SMS.
+
+Chapter 5: Cryptography
+Symmetric encryption uses the same key to encrypt and to decrypt. AES is the most common example, with keys of 128, 192 or 256 bits. It is fast and suits large amounts of data. Its weak point is key distribution: both sides need the same secret, and they must find a safe way to share it before they can talk.
+
+Asymmetric encryption uses two keys that belong together: a public key that anyone may know and a private key that stays secret. Data encrypted with the public key can be decrypted only with the private key. RSA is a well-known example. It is much slower than symmetric encryption, so in practice it is used to agree on a symmetric key, which then protects the rest of the conversation.
+
+A hash function turns data of any size into a fixed-size value, and the original cannot be computed back from it. SHA-256 always produces 256 bits. Changing one letter of the input changes the whole result, so hashes are used to check that a file was not modified. MD5 and SHA-1 are considered broken because researchers can create two different inputs with the same hash.
+
+Passwords should be stored as salted hashes and never as readable text. A salt is a random value added to each password before hashing, so two users with the same password get different hashes, and precomputed tables become useless. Slow functions such as bcrypt and Argon2 are preferred for passwords because they make guessing expensive.
+
+AES works on blocks of 128 bits and uses 10, 12 or 14 rounds, depending on whether the key has 128, 192 or 256 bits. It replaced DES, whose 56-bit key is short enough to be found by trying every possibility. The mode of operation matters too: ECB mode turns equal blocks into equal results and so reveals patterns, while GCM mode hides them and also detects changes to the message.
+
+RSA keys should have at least 2048 bits. Elliptic curve cryptography (ECC) reaches similar strength with much shorter keys: a 256-bit ECC key is comparable to a 3072-bit RSA key. The Diffie-Hellman exchange lets two sides create a shared secret over an open channel without ever sending the secret itself. A digital signature is made with the private key and checked with the public key, which proves who signed the message and that it was not changed.
+
+Chapter 6: Wireless Security and Incident Response
+WEP was the first protection for Wi-Fi and can be cracked in minutes, so it must not be used. WPA2 encrypts traffic with AES and is still common. WPA3 is the newest version and gives better protection against offline password guessing. A home router should have its default administrator password changed, and visitors should be placed on a separate guest network.
+
+A virtual private network (VPN) creates an encrypted tunnel between a device and a trusted network. Employees use it to reach company resources from home or from a hotel. A VPN protects the data on the way, but it does not remove malware from the laptop and does not make a dangerous website safe.
+
+Incident response has six phases: preparation, identification, containment, eradication, recovery and lessons learned. Containment comes before eradication, because the damage must stop spreading before the cause is removed. An infected computer should be disconnected from the network but not switched off, since evidence in its memory would be lost.
+
+Backups follow the 3-2-1 rule: keep three copies of the data, on two different types of storage, with one copy in another location. A backup that has never been restored cannot be trusted, so restoring should be practised regularly. Logs from servers and firewalls should be collected in one central place, so that an attacker who controls one machine cannot erase the traces.
+
+WPA3-Personal replaces the pre-shared key handshake with a method called SAE. Homes normally use the Personal mode with one shared password, while companies use the Enterprise mode, where 802.1X and a RADIUS server give each user a separate login. Wi-Fi Protected Setup (WPS) should be turned off, because its 8-digit PIN can be guessed in at most about 11,000 attempts.
+
+Common VPN technologies are IPsec, OpenVPN and WireGuard, which uses UDP port 51820 by default. In a full tunnel all traffic goes through the VPN, while in a split tunnel only company traffic does. Two values guide recovery planning: the recovery time objective (RTO) is how long a service may stay down, and the recovery point objective (RPO) is how much recent data may be lost. With an RPO of 4 hours, a backup is needed at least every 4 hours.
+
+Chapter 7: Web Application Security
+Authentication proves who a user is, while authorization decides what that user may do. After a successful login, the website gives the browser a session cookie so the user does not have to log in again on every page. Anyone who steals this cookie can act as the user. The Secure flag sends the cookie only over HTTPS, and the HttpOnly flag stops JavaScript from reading it.
+
+In a cross-site scripting (XSS) attack, the attacker places a harmful script in a page that other people open. The script runs in the victim's browser and can read the page, send requests or change what is shown. Stored XSS is saved on the server, for example in a comment, while reflected XSS arrives through a specially made link. The main defence is output encoding, which makes the browser show the input as text.
+
+In a cross-site request forgery (CSRF) attack, a harmful website makes the victim's browser send a request to another site where the victim is already logged in. The request looks real because the browser may attach the session cookie automatically. The usual defence is an anti-CSRF token, a random value placed in each form that the attacker's website cannot read. The SameSite cookie setting also helps.
+
+Broken access control happens when an application does not check permissions on every request. For example, a user changes the number in the address /invoice/105 to /invoice/106 and sees another customer's invoice. Hiding a button in the page is not protection, because a request can be sent without using the page. Permissions must always be checked on the server.
+
+The OWASP Top 10 is a well-known list of the most serious web application risks, and broken access control was in first place in the 2021 edition. The invoice example is called an insecure direct object reference (IDOR). HTTP status codes show the difference between the two checks: 401 means that the user is not authenticated, while 403 means that the server knows the request but refuses to allow it.
+
+The SameSite setting has three values: Strict, Lax and None, and None works only together with the Secure flag. A Content Security Policy (CSP) is a response header that lists the places scripts may be loaded from, so it limits the damage if an XSS flaw is missed. The Strict-Transport-Security header (HSTS) tells the browser to use only HTTPS for a site. The session ID should be changed after login to prevent session fixation.
+
+Chapter 8: Security Testing and Monitoring
+A vulnerability is a weakness, a threat is something that could use that weakness, and risk combines how likely this is with how much damage it would cause. Publicly known vulnerabilities receive a CVE number, so everyone can refer to the same problem by the same name. The CVSS score rates severity from 0 to 10, which helps a team decide what to fix first.
+
+A vulnerability scan is an automatic check for known weaknesses, such as old software or unsafe settings. A penetration test goes further: a tester tries to use the weaknesses to show what a real attacker could reach. Written permission is required before any test, and it must state which systems are included. Testing a system without permission is illegal in most countries.
+
+Port scanning shows which ports on a machine are open, and Nmap is the best-known tool for it. Wireshark captures packets and shows their contents, which helps when studying a protocol or searching for a fault. Packets protected by TLS can still be captured, but their contents cannot be read without the keys. Administrators use both tools to check their own networks.
+
+A security information and event management (SIEM) system collects logs from many devices and connects related events. One failed login means little, but hundreds of failed logins followed by a successful one may be a brute force attack that worked. All devices should set their clocks with the Network Time Protocol (NTP), because events cannot be put in the right order if the clocks disagree.
+
+A zero-day vulnerability is one that attackers can use before the vendor has released a fix. Since no patch exists yet, defence depends on several layers of protection, an idea called defence in depth. If one layer fails, another can still stop or slow the attacker. A honeypot is a fake system placed to attract attackers, and any connection to it is suspicious because real users have no reason to visit it.
+
+CVSS version 3 groups scores into levels: low from 0.1 to 3.9, medium from 4.0 to 6.9, high from 7.0 to 8.9 and critical from 9.0 to 10. A CVE number contains a year and a sequence number. For example, CVE-2021-44228 is Log4Shell, a flaw in the Java logging library Log4j with a score of 10, and CVE-2014-0160 is Heartbleed, a flaw in OpenSSL that leaked server memory.
+
+Penetration tests are described by how much the tester knows: nothing in a black box test, part of the details in a grey box test and everything in a white box test. In Nmap, the option -sS runs a SYN scan, -sV detects service versions and -p- scans all TCP ports from 1 to 65535. In Wireshark, the display filter tcp.port == 443 shows only traffic on that port. NTP uses UDP port 123, and syslog, a common way to send logs, traditionally uses UDP port 514.
